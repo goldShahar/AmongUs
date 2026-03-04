@@ -1,6 +1,9 @@
 create schema amongus;
 
-create table amongus.mongo_schema (
-    user_is integer,
-    amount integer
+create table amongus.amongus_schema (
+    id int not null primary key,
+    db_name varchar,
+    status varchar(7),
+    username varchar,
+    creation_time timestamp
 );

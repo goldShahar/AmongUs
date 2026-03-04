@@ -7,7 +7,7 @@ services:
     image: postgres:latest
     restart: always
     environment:
-      POSTGRES_DB: amongus_db
+      POSTGRES_DB: postgres
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
