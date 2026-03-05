@@ -32,15 +32,17 @@ def new_deployment(db_name: str, username: str):
     return 404, "couldn't create db"
 
 
-@crud_router.get("/{db_id}")
-def get_deployment(db_id: str):
-    insert_query = f"SELECT (db_name, status, username, creation_time) FROM amongus.mongo_dbs WHERE id = (:id)"
-    params = {'id': db_id}
+@crud_router.get("/{deployment_id}")
+def get_deployment(deployment_id: str):
+    insert_query = f"SELECT (id, db_name, status, creation_time) FROM amongus.mongo_dbs WHERE id = (:id)"
+    params = {'id': deployment_id}
     try:
         result = config.db_engine.execute(text(insert_query), params)
         return 200, "db exists", result.first()[0]
     except:
         return 404, "db doesn't exists"
+
+
 
 
 
