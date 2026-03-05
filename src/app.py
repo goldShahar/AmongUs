@@ -19,8 +19,9 @@ def new_deployment(db_name: str, username: str):
         mongo_funcs.create_mongo_db(db_name)
 
         config.LOGGER.info(f"Created db, id: {deployment_id}")
-        return 200, "created db", deployment_id
+        return "OK", 200, deployment_id
 
+    config.LOGGER.info("Couldn't db due to invalid username or db name")
     return 404, "couldn't create db"
 
 
@@ -30,9 +31,9 @@ def get_deployment(deployment_id: str):
     if result:
         info_list = result.split(",")
         info_list.pop(1)
-        return 200, "db exists", ",".join(info_list)
+        return 200, "deployment exists", ",".join(info_list)
     else:
-        return 404, "db doesn't exists"
+        return 404, "deployment doesn't exists"
 
 
 @crud_router.put("/{deployment_id}")
@@ -51,7 +52,7 @@ def update_deployment_name(deployment_id: str, new_name: str):
         return 404, "new name is invalid"
 
     else:
-        return 404, "id doesn't exist"
+        return 404, "deployment doesn't exist"
 
 
 @crud_router.delete("/{deployment_id}")
@@ -64,12 +65,24 @@ def delete_deployment(deployment_id: str):
             mongo_funcs.delete_db(db_name)
 
             config.LOGGER.info(f"Deleted {db_name}")
-            return "OK", 200, deployment_id
+            return "Delete was successful", 204
 
         else:
             return 404, "db doesn't exist"
     else:
-        return 404, "id doesn't exist"
+        return 404, "deployment doesn't exist"
+
+
+@crud_router.get("/connection_string/{deployment_id}")
+def get_connection_string(deployment_id: str):
+    if sql_funcs.does_deployment_exist(deployment_id):
+        db_name = sql_funcs.get_all_db_info(deployment_id).split(",").pop(2)
+        return "ok", 200, f"mongodb+srv://{db_name}"
+
+    else:
+        return 404, "deployment doesn't exist"
+
+
 
 
 config.app.include_router(crud_router)

@@ -1,9 +1,9 @@
-import src.validation as validation
 import src.config as config
 import src.module as module
 
 from datetime import datetime
 from sqlalchemy import text
+
 
 def does_deployment_exist(deployment_id: str) -> bool:
     query = f"SELECT (id) FROM {config.POSTGRES_DB_NAME} WHERE id = (:id)"
@@ -20,7 +20,6 @@ def get_all_db_info(deployment_id: str) -> str | None:
     else:
         return None
 
-
 def create_db(db_name: str, username: str) -> str:
     deployment_id = config.fake.uuid4()
     query = f"INSERT INTO {config.POSTGRES_DB_NAME} (id, db_name, status, username, creation_time) VALUES (:id, :db_name, :status, :username, :creation_time)"
@@ -30,7 +29,6 @@ def create_db(db_name: str, username: str) -> str:
     config.db_engine.commit()
 
     return deployment_id
-
 
 def update_db_name(deployment_id: str, new_name: str):
     query = f"UPDATE {config.POSTGRES_DB_NAME} SET db_name = (:new_name) WHERE id = (:id)"

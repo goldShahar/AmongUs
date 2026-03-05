@@ -4,7 +4,6 @@ from faker import Faker
 import logging
 import pymongo
 
-POSTGRES_DB_NAME = "amongus.mongo_dbs"
 app = FastAPI()
 
 
@@ -25,4 +24,5 @@ while True:
         LOGGER.warning(f'+++++Retrying to connect to db due to issue {e}+++++')
 
 
+POSTGRES_DB_NAME = "amongus.mongo_dbs"
 mongo_client = pymongo.MongoClient("mongodb://nraboy:password1234@localhost:27017")
