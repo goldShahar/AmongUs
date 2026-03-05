@@ -3,17 +3,16 @@ import src.validation as validation
 import src.config as config
 import src.module as module
 
+from fastapi import APIRouter
 from datetime import datetime
 from sqlalchemy import text
-
-from fastapi import FastAPI
 import uvicorn
 
 
-app = FastAPI()
+crud_router = APIRouter(prefix="/deployments")
 
 
-@app.get("/deployments")
+@crud_router.get("")
 def new_deployment(db_name: str, username: str):
     if validation.validated_username(username) and validation.validated_db_name(db_name, username):
         config.LOGGER.info(f"Creating a new db")
@@ -32,9 +31,12 @@ def new_deployment(db_name: str, username: str):
 
 
 
+
+config.app.include_router(crud_router)
+
 def start_server():
     print("starting server")
-    uvicorn.run(app, host="localhost", port=8080)
+    uvicorn.run(config.app, host="localhost", port=8080)
 
 
 if __name__ == "__main__":

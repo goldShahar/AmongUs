@@ -1,7 +1,11 @@
 from sqlalchemy import create_engine
+from fastapi import FastAPI
 from faker import Faker
 import logging
 import pymongo
+
+app = FastAPI()
+
 
 fake = Faker()
 
@@ -18,7 +22,6 @@ while True:
             break
     except Exception as e:
         LOGGER.warning(f'+++++Retrying to connect to db due to issue {e}+++++')
-
 
 
 mongo_client = pymongo.MongoClient("mongodb://nraboy:password1234@localhost:27017")
