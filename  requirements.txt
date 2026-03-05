@@ -1,5 +1,8 @@
 psycopg2
 sqlalchemy
 faker
+
 fastapi
 uvicorn
+
+pymongo

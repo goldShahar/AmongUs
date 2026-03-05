@@ -1,6 +1,7 @@
 from sqlalchemy import create_engine
 from faker import Faker
 import logging
+import pymongo
 
 fake = Faker()
 
@@ -19,3 +20,5 @@ while True:
         LOGGER.warning(f'+++++Retrying to connect to db due to issue {e}+++++')
 
 
+
+mongo_client = pymongo.MongoClient("mongodb://nraboy:password1234@localhost:27017")
