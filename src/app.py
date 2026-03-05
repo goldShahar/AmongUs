@@ -31,7 +31,8 @@ def new_deployment(db_name: str, username: str):
 
     return 404, "couldn't create db"
 
-@crud_router.get("/")
+
+@crud_router.get("/{db_id}")
 def get_deployment(db_id: str):
     insert_query = f"SELECT (db_name, status, username, creation_time) FROM amongus.mongo_dbs WHERE id = (:id)"
     params = {'id': db_id}
