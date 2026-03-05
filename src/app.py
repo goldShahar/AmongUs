@@ -39,7 +39,7 @@ def new_deployment(db_name: str, username: str):
 
         mongo_funcs.create_mongo_db(db_name)
         LOGGER.info(f"Created db, id: {db_id}")
-        return db_id, 200, "created db"
+        return 200, "created db", db_id
 
     else:
         return 404, "couldn't create db"

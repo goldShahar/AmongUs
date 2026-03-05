@@ -31,3 +31,15 @@ services:
       - postgres
     networks:
       - dem
+
+  app:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/src
+    depends_on:
+      - app
+    networks:
+      - dem

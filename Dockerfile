@@ -1,4 +1,11 @@
-FROM ubuntu:latest
-LABEL authors="USER"
+FROM python:3.6
 
-ENTRYPOINT ["top", "-b"]
+RUN apt-get update
+
+COPY . /src
+
+WORKDIR /src
+
+RUN pip install -r requirements.txt
+
+CMD ["python", "app.py"]
