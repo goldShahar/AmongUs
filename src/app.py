@@ -55,15 +55,17 @@ def get_deployment(deployment_id: str):
 
 @crud_router.put("/{deployment_id}")
 def update_deployment_name(deployment_id: str, new_name: str):
-    if validation.does_id_exist(deployment_id) is not None:
+    if validation.does_id_exist(deployment_id):
         db_info = get_all_db_info(deployment_id).split(",")
         username = db_info[1]
         old_name = db_info[2]
 
         if validation.validated_db_name(new_name, username):
-            query = f"UPDATE {config.POSTGRES_DB_NAME} SET db_name = (:db_name) WHERE id = (:id)"
-            params = {'id': deployment_id, 'db_name': new_name}
+            query = f"UPDATE {config.POSTGRES_DB_NAME} SET db_name = (:new_name) WHERE id = (:id)"
+            params = {'id': deployment_id, 'new_name': new_name}
             config.db_engine.execute(text(query), params)
+            config.db_engine.commit()
+
             mongo_funcs.change_db_name(old_name, new_name)
 
             return "OK", 200, deployment_id
@@ -72,24 +74,29 @@ def update_deployment_name(deployment_id: str, new_name: str):
     else:
         return 404, "id doesn't exist"
 
-'''
+
 @crud_router.delete("/{deployment_id}")
 def delete_deployment(deployment_id: str):
-    try:
+    if validation.does_id_exist(deployment_id):
         db_name = get_all_db_info(deployment_id).split(",").pop(2)
+        print(db_name)
+
         if db_name in config.mongo_client.list_database_names():
             config.mongo_client.drop_database(db_name)
             query = f"UPDATE {config.POSTGRES_DB_NAME} SET status = (:status) WHERE id = (:id)"
             params = {'id': deployment_id, 'status': module.Status.deleted.value}
             config.db_engine.execute(text(query), params)
-            config.LOGGER.info("")
+            config.db_engine.commit()
+
+            mongo_funcs.delete_db(db_name)
+            config.LOGGER.info(f"Deleted {db_name}")
             return "OK", 200, deployment_id
 
         else:
             return 404, "db doesn't exist"
-    except:
+    else:
         return 404, "id doesn't exist"
-'''
+
 
 config.app.include_router(crud_router)
 

@@ -12,3 +12,6 @@ def change_db_name(old_name: str, new_name: str):
             config.mongo_client[new_name][collection].insert_one(data_row)
 
     config.mongo_client.drop_database(old_name)
+
+def delete_db(db_name: str):
+    config.mongo_client.drop_database(db_name)
