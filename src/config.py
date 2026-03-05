@@ -4,6 +4,8 @@ from faker import Faker
 import logging
 import pymongo
 
+POSTGRES_DB_NAME = "amongus.mongo_dbs"
+
 app = FastAPI()
 
 

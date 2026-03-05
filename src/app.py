@@ -18,10 +18,10 @@ def new_deployment(db_name: str, username: str):
         config.LOGGER.info(f"Creating a new db")
 
         db_id = config.fake.uuid4()
-        insert_query = "INSERT INTO amongus.mongo_dbs (id, db_name, status, username, creation_time) VALUES (:id, :db_name, :status, :username, :creation_time)"
+        query = f"INSERT INTO {config.POSTGRES_DB_NAME} (id, db_name, status, username, creation_time) VALUES (:id, :db_name, :status, :username, :creation_time)"
         params = {'id': db_id, 'db_name': db_name, 'status': module.Status.created.value, 'username': username,
                   'creation_time': datetime.today().strftime('%Y-%m-%d %H:%M:%S')}
-        config.db_engine.execute(text(insert_query), params)
+        config.db_engine.execute(text(query), params)
         config.db_engine.commit()
 
         mongo_funcs.create_mongo_db(db_name)
@@ -31,19 +31,38 @@ def new_deployment(db_name: str, username: str):
 
     return 404, "couldn't create db"
 
+def get_all_db_info(deployment_id: str) -> str | None:
+    query = f"SELECT (id, username, db_name, status, creation_time) FROM {config.POSTGRES_DB_NAME} WHERE id = (:id)"
+    params = {'id': deployment_id}
+    try:
+        result = config.db_engine.execute(text(query), params)
+        return result.first()[0]
+    except:
+        return None
+
 
 @crud_router.get("/{deployment_id}")
 def get_deployment(deployment_id: str):
-    insert_query = f"SELECT (id, db_name, status, creation_time) FROM amongus.mongo_dbs WHERE id = (:id)"
-    params = {'id': deployment_id}
-    try:
-        result = config.db_engine.execute(text(insert_query), params)
-        return 200, "db exists", result.first()[0]
-    except:
+    result = get_all_db_info(deployment_id)
+    if result:
+        info_list = result.split(",")
+        info_list.pop(1)
+        return 200, "db exists", ",".join(info_list)
+    else:
         return 404, "db doesn't exists"
 
 
+@crud_router.put("/{deployment_id}")
+def update_deployment_name(deployment_id: str, new_name: str):
+    username = get_all_db_info(deployment_id).split(",").pop(1)
 
+    if validation.validated_db_name(new_name, username):
+        query = f"UPDATE {config.POSTGRES_DB_NAME} SET db_name = (:db_name) WHERE id = (:id)"
+        params = {'id': deployment_id, 'db_name': new_name}
+        config.db_engine.execute(text(query), params)
+        return "OK", 200, deployment_id
+
+    return 404, "new name is invalid"
 
 
 config.app.include_router(crud_router)
