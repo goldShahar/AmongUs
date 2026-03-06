@@ -1,18 +1,24 @@
 import src.mongo_funcs as mongo_funcs
 import src.validation as validation
 import src.sql_funcs as sql_funcs
+import src.app_auth as app_auth
 import src.config as config
 
 from fastapi import APIRouter
 import uvicorn
 
 
+@config.app.get("/")
+def read_current_user(username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)]):
+    return {"username": username}
+
+
 crud_router = APIRouter(prefix="/deployments")
 
 
 @crud_router.get("")
-def new_deployment(db_name: str, username: str):
-    if validation.validated_username(username) and validation.validated_db_name(db_name, username):
+def new_deployment(db_name: str, username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)]):
+    if validation.validated_db_name(db_name, username):
         config.LOGGER.info(f"Creating a new db")
 
         deployment_id = sql_funcs.create_db(db_name, username)
@@ -37,10 +43,10 @@ def get_deployment(deployment_id: str):
 
 
 @crud_router.put("/{deployment_id}")
-def update_deployment_name(deployment_id: str, new_name: str):
+def update_deployment_name(deployment_id: str, new_name: str,
+                           username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)]                           ):
     if sql_funcs.does_deployment_exist(deployment_id):
         db_info = sql_funcs.get_all_db_info(deployment_id).split(",")
-        username = db_info[1]
         old_name = db_info[2]
 
         if validation.validated_db_name(new_name, username):
@@ -81,8 +87,6 @@ def get_connection_string(deployment_id: str):
 
     else:
         return 404, "deployment doesn't exist"
-
-
 
 
 config.app.include_router(crud_router)
