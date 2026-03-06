@@ -24,7 +24,7 @@ def get_current_username(credentials: Annotated[HTTPBasicCredentials, Depends(se
 
 
 def get_password(username: str) -> str | None:
-    user = config.mongo_client["admin-user-pass"]["admin-user-pass"].find_one({"username": username}, { "_id": 0 })
+    user = config.mongo_client["admin-user-pass"]["admin-user-pass"].find_one({"username": username}, {"_id": 0})
     if user:
         return user["password"]
     else:

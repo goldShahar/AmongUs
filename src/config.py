@@ -27,3 +27,4 @@ while True:
 POSTGRES_DB_NAME = "amongus.mongo_dbs"
 mongo_client = pymongo.MongoClient("mongodb://nraboy:password1234@localhost:27017")
 
+POSTGRES_DB_USERS = "amongus.users"
