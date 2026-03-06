@@ -46,3 +46,29 @@ def update_db_status_to_delete(deployment_id: str, db_name: str):
     params = {'id': deployment_id, 'status': module.Status.deleted.value}
     config.db_engine.execute(text(query), params)
     config.db_engine.commit()
+
+
+def add_user(username: str, password: str):
+    query = (f"INSERT INTO {config.POSTGRES_DB_USERS} (username, password) "
+             f"VALUES (:username, :password)")
+    params = {'username': username, 'password': password}
+    config.db_engine.execute(text(query), params)
+    config.db_engine.commit()
+
+def get_password(username: str) -> str:
+    query = f"SELECT (password) FROM {config.POSTGRES_DB_USERS} WHERE username = (:username)"
+    params = {'username': username}
+    return config.db_engine.execute(text(query), params).first()[0]
+
+def connect_user_to_deployment(username: str, deployment_id: str, permission_level: str):
+    params = {'deployment_id': deployment_id, 'permission_level': permission_level, 'username': username}
+    query = (f"UPDATE {config.POSTGRES_DB_USERS} "
+             f"SET deployment_id = (:deployment_id) "
+             f"WHERE username = (:username)")
+    config.db_engine.execute(text(query), params)
+
+    query = (f"UPDATE {config.POSTGRES_DB_USERS} "
+             f"SET permission_level = (:permission_level) "
+             f"WHERE username = (:username)")
+    config.db_engine.execute(text(query), params)
+    config.db_engine.commit()

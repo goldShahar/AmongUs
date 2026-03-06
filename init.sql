@@ -11,6 +11,6 @@ create table amongus.mongo_dbs (
 create table amongus.users (
     username varchar not null,
     password varchar not null,
-    deployment_id varchar not null,
-    permission_level varchar not null
+    deployment_id varchar,
+    permission_level varchar
 );
