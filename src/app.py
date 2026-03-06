@@ -17,7 +17,8 @@ crud_router = APIRouter(prefix="/deployments")
 
 
 @crud_router.get("")
-def new_deployment(db_name: str, username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)]):
+def new_deployment(username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)],
+                   db_name: str):
     if validation.validated_db_name(db_name, username):
         config.LOGGER.info(f"Creating a new db")
 
@@ -32,7 +33,8 @@ def new_deployment(db_name: str, username: app_auth.Annotated[str, app_auth.Depe
 
 
 @crud_router.get("/{deployment_id}")
-def get_deployment(deployment_id: str):
+def get_deployment(username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)],
+                   deployment_id: str):
     result = sql_funcs.get_all_db_info(deployment_id)
     if result:
         info_list = result.split(",")
@@ -43,8 +45,8 @@ def get_deployment(deployment_id: str):
 
 
 @crud_router.put("/{deployment_id}")
-def update_deployment_name(deployment_id: str, new_name: str,
-                           username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)]                           ):
+def update_deployment_name(username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)],
+                           deployment_id: str, new_name: str):
     if sql_funcs.does_deployment_exist(deployment_id):
         db_info = sql_funcs.get_all_db_info(deployment_id).split(",")
         old_name = db_info[2]
@@ -62,7 +64,8 @@ def update_deployment_name(deployment_id: str, new_name: str,
 
 
 @crud_router.delete("/{deployment_id}")
-def delete_deployment(deployment_id: str):
+def delete_deployment(username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)],
+                      deployment_id: str):
     if sql_funcs.does_deployment_exist(deployment_id):
         db_name = sql_funcs.get_all_db_info(deployment_id).split(",").pop(2)
 
@@ -80,7 +83,8 @@ def delete_deployment(deployment_id: str):
 
 
 @crud_router.get("/connection_string/{deployment_id}")
-def get_connection_string(deployment_id: str):
+def get_connection_string(username: app_auth.Annotated[str, app_auth.Depends(app_auth.get_current_username)],
+                          deployment_id: str):
     if sql_funcs.does_deployment_exist(deployment_id):
         db_name = sql_funcs.get_all_db_info(deployment_id).split(",").pop(2)
         return "ok", 200, f"mongodb+srv://{db_name}"

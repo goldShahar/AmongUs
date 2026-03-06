@@ -20,6 +20,10 @@ def get_all_db_info(deployment_id: str) -> str | None:
     else:
         return None
 
+def get_db_admin(deployment_id: str) -> str:
+    return get_all_db_info(deployment_id).split(",")[1]
+
+
 def create_db(db_name: str, username: str) -> str:
     deployment_id = config.fake.uuid4()
     query = f"INSERT INTO {config.POSTGRES_DB_NAME} (id, db_name, status, username, creation_time) VALUES (:id, :db_name, :status, :username, :creation_time)"

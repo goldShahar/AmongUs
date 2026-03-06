@@ -1,21 +1,19 @@
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi import Depends, HTTPException, status
 from typing import Annotated
-import secrets
+
+import src.config as config
+
 
 security = HTTPBasic()
 
 
 def get_current_username(credentials: Annotated[HTTPBasicCredentials, Depends(security)]):
-    current_username_bytes = credentials.username.encode("utf8")
-    correct_username_bytes = b"user1"
-    is_correct_username = secrets.compare_digest(current_username_bytes, correct_username_bytes)
-
     current_password_bytes = credentials.password.encode("utf8")
-    correct_password_bytes = b"pass123"
-    is_correct_password = secrets.compare_digest(current_password_bytes, correct_password_bytes)
+    correct_password_bytes = get_password(credentials.username).encode("utf8")
 
-    if not (is_correct_username and is_correct_password):
+    if (correct_password_bytes is None or
+        correct_password_bytes != current_password_bytes):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
@@ -23,3 +21,11 @@ def get_current_username(credentials: Annotated[HTTPBasicCredentials, Depends(se
         )
 
     return credentials.username
+
+
+def get_password(username: str) -> str | None:
+    user = config.mongo_client["admin-user-pass"]["admin-user-pass"].find_one({"username": username}, { "_id": 0 })
+    if user:
+        return user["password"]
+    else:
+        return None
